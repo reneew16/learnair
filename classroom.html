@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom IEQ Dashboard</title>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Custom Scripts -->
+  <script src="home.js" defer></script>
+  <script src="heatmap.js" defer></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Classroom IEQ Dashboard</h1>
+    <div id="controls" class="dropdown-group">
+      <label for="room-select" class="sr-only">Select Room</label>
+      <select id="room-select" class="dropdown"></select>
+
+      <label for="term-select" class="sr-only">Select Term</label>
+      <select id="term-select" class="dropdown"></select>
+
+      <label for="year-select" class="sr-only">Select Year</label>
+      <select id="year-select" class="dropdown"></select>
+    </div>
+  </header>
+
+  <main>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+
+    <section class="subheading-section">
+      <h2 id="subheading">1A | Term 1 | May–Aug</h2>
+      <hr>
+    </section>
+    <h3 style="font-size: 1.8rem; font-weight: 600;"> Timetabling </h3>
+    <p>Suggested timetable adjustments for this classroom, informed by current schedules and productivity data.</p>
+
+    <!-- Heatmap Section -->
+   
+    <section class="dashboard-card timetable-section">
+      <div class="timetable-toggle-wrapper">
+        <div class="timetable-toggle">
+          <div class="toggle-indicator"></div>
+          <button class="toggle-btn active" onclick="showHeatmap('current')">Current Timetable</button>
+          <button class="toggle-btn" onclick="showHeatmap('suggested')">Suggested Timetable</button>
+        </div>
+      </div>
+
+      <div class="heatmap-info-wrapper" style="position: relative; margin-bottom: 16px;">
+        <button id="heatmap-info-toggle" class="info-btn" aria-label="How to Read Heatmap" style="position: absolute; top: 0; right: 0;">ℹ️</button>
+        <div id="heatmap-info-box" class="info-box heatmap-info-box" style="right: 0;">
+          <h4 class="info-title">How to Read This</h4>
+          <p>Each cell shows the most common subject taught in that time block.</p>
+          <ul>
+            <li><strong>Mismatch Intensity:</strong> The gap between required and actual productivity scores.</li>
+            <li><strong>Required Score:</strong> The target productivity score for effective learning.</li>
+            <li><strong>Actual Score:</strong> The measured score during that lesson.</li>
+            <li><strong>Color:</strong> Visual severity — Green = Low Mismatch, Red = High Mismatch.</li>
+          </ul>
+          <p class="info-alert">⚠️ <strong>High mismatch</strong> may suggest rescheduling this subject to a more optimal time.</p>
+        </div>
+      </div>
+      
+
+      <div class="heatmap-box">
+        <div id="heatmap-current"></div>
+        <div id="heatmap-suggested" style="display: none;"></div>
+      </div>
+    </section>
+
+    <h3 style="font-size: 1.8rem; font-weight: 600;"> Productivity Climate Score </h3>
+        <p>An estimate of how well the classroom environment supports student focus. Higher scores mean better conditions for learning.</p>
+    <section class="dashboard-card" style="position: relative; padding: 32px;">
+        
+      
+        <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; position: relative;">
+          <!-- Score card -->
+          <div class="score-card" style="min-width: 220px;">
+            <div class="score-number" id="avg-score">--</div>
+            <div class="score-label">Average Productivity Climate Score</div>
+            <p style="font-size: 0.85rem; margin-top: 8px; color: #555;">Productivity Score = weighted average of IEQ comfort scores.</p>
+            <div id="productivity-alert" class="alert-box" style="margin-top: 16px;">No alert.</div>
+          </div>
+      
+          <!-- Chart + Info -->
+          <div style="flex: 1; min-width: 700px; position: relative;">
+            <!-- Info toggle -->
+            <button id="info-toggle" class="info-btn" style="position: absolute; top: 0; right: 0;" aria-label="How to Read">ℹ️</button>
+      
+            <!-- Info box -->
+            <div id="productivity-info-box" class="info-box">
+              <h4>How to Read This</h4>
+              <p>This boxplot shows the weekly spread of productivity scores (0–100).</p>
+              <p><strong>Dot colors reflect the week's median score:</strong></p>
+              <ul>
+                <li style="color: green;">● Green = Strong (≥ 60)</li>
+                <li style="color: orange;">● Orange = Moderate (30–59)</li>
+                <li style="color: red;">● Red = Weak (&lt; 30)</li>
+              </ul>
+              <p>The dotted line at 50 marks the expected baseline.</p>
+              <p><strong>Productivity Score</strong> = weighted average of 5 IEQ variables (CO₂, Temp, Humidity, Light, Sound).</p>
+            </div>
+      
+            <!-- Boxplot chart -->
+            <div id="boxplot-productivity" class="boxplot-chart" style="margin-top: 24px; height: 420px; width: 100%;"></div>
+          </div>
+        </div>
+      </section>
+      
+
+    <!-- IEQ Summary Section -->
+    <h3 style="font-size: 1.8rem; font-weight: 600;"> IEQ Score </h3>
+    <p>Statistics to show the different variables that go into a high IEQ comfort optimal classroom. Each variable has a different optimal score for students to thrive. </p>
+
+    <section class="dashboard-card ieq-summary-section">
+
+      <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 280px;">
+          <div style="background: #f4f4f4; padding: 24px 32px; border-radius: 16px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); width: fit-content;">
+            <div style="font-size: 3rem; font-weight: bold;" id="avg-ieq-score">--</div>
+            <div style="font-size: 1.1rem; color: #666;">avg IEQ Score</div>
+            <p style="margin-top: 12px; font-size: 0.9rem; color: #777;">
+              Calculated as the average of 5 weighted comfort scores (CO₂, Temp, Humidity, Light, Sound).
+            </p>
+          </div>
+
+          <table class="ieq-threshold-table">
+            <thead>
+              <tr><th>IEQ Variable</th><th>Optimal Threshold</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CO₂ Levels</td><td>&lt; 1000 ppm</td></tr>
+              <tr><td>Temperature</td><td>20–24 °C</td></tr>
+              <tr><td>Humidity</td><td>30–60% RH</td></tr>
+              <tr><td>Light</td><td>500–750 lux</td></tr>
+              <tr><td>Sound</td><td>&lt; 50 dBA</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="flex: 1; min-width: 320px;">
+          <div id="radar-ieq" style="width: 100%; height: 350px;"></div>
+          <div style="font-size: 0.85rem; color: #666; text-align: right;">0 = Poor Score &nbsp;&nbsp; 100 = Optimal Score</div>
+          <div id="ieq-variable-alert" style="margin-top: 16px; padding: 16px; border-radius: 10px; font-size: 0.95rem; background-color: #fff8e1; color: #333; border: 1px solid #ffc107; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"></div>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 48px; font-size: 1.3rem;">Average IEQ Levels Per Term</h4>
+      <div class="ieq-cards-wrapper" id="ieq-cards"></div>
+
+      <h3 style="margin-top: 48px;">Weekly IEQ Trends</h3>
+      
+      <div class="ieq-btn-group">
+        <button class="ieq-btn active" data-var="co2">CO₂</button>
+        <button class="ieq-btn" data-var="ta">Temperature</button>
+        <button class="ieq-btn" data-var="rh">Humidity</button>
+        <button class="ieq-btn" data-var="lux">Light</button>
+        <button class="ieq-btn" data-var="spl">Sound</button>
+      </div>
+
+      <div class="ieq-trend-wrapper">
+        <div class="ieq-cards-wrapper"></div>
+        <div style="flex: 3;">
+          <div id="ieq-line-chart" class="ieq-line-chart" style="height: 400px;"></div>
+        </div>
+
+        <div class="ieq-trend-legend" style="flex: 1; min-width: 220px; padding-left: 12px;">
+          <div class="legend-box">
+            <div><span class="legend-color" style="background:#e0fce0;"></span> Optimal Zone</div>
+            <div><span class="legend-color" style="background:#dc3545;"></span> Out of Range</div>
+          </div>
+          <div id="ieq-alert-box" class="ieq-alert-box">No alerts.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="download-wrapper">
+    <button class="download-btn" onclick="window.print()">
+      Download Report as PDF
+    </button>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("info-toggle");
+      const infoBox = document.getElementById("productivity-info-box");
+  
+      toggleBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        infoBox.classList.toggle("open");
+      });
+  
+      document.addEventListener("click", (e) => {
+        if (!infoBox.contains(e.target) && e.target !== toggleBtn) {
+          infoBox.classList.remove("open");
+        }
+      });
+    });
+
+    document.querySelectorAll(".ieq-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll(".ieq-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const variable = btn.dataset.var;
+    renderChart(variable);
+  });
+});
+  </script>
+</body>
+</html>

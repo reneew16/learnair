@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classroom IEQ Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+
+  <header class="home-topbar">
+    <div class="home-topbar-left">
+      <img src="logo.png" alt="LearnAir Logo" class="logo" />
+      <div>
+      </div>
+    </div>
+    <div class="home-topbar-right">
+      <span class="school-name">Sydney Innerwest Public School</span>
+      <select class="year-selector">
+        <option>2019</option>
+    
+      </select>
+    </div>
+    
+  </header>
+
+</head>
+<body>
+  <section class="dashboard-header">
+    <h1>School IEQ Dashboard</h1>
+    <p>Monitor classroom conditions and optimise learning through real-time IEQ insights.</p>
+    <hr>
+  </section>
+  
+  
+
+  <main>
+    <!-- Top Score Cards -->
+    <h2> Overall Year Statistics </h2>
+    <section class="productivity-panel">
+      <div class="score-card">
+        <div class="score-number static" id="total-classrooms">2</div>
+        <p>Total Classrooms</p>
+      </div>
+      <div class="score-card" >
+        <div class="score-number" id="avg-productivity">–</div>
+        <p>Average Productivity Climate Score</p>
+        <div class="score-note">↓ 22.6 points below optimal</div>
+        <button class="toggle-btn" data-metric="productivity_score">View More</button>
+      </div>
+      <div class="score-card">
+        <div class="score-number" id="avg-ieq">–</div>
+        <p>Average IEQ Score</p>
+        <div class="score-note">↓ 11.6 points below optimal</div>
+        <button class="toggle-btn" data-metric="ieq_score">View More</button>
+      </div>
+  
+    </section>
+
+    <section id="metric-panel" class="metric-panel" style="display: none;">
+      <h3 id="metric-title">Title</h3>
+      <p id="metric-description">Description</p>
+      <div id="plotly-chart" style="width: 100%; height: 400px;"></div>
+      <div id="metric-alert" class="info-alert" style="display: none;"></div>
+    </section>
+
+    <!-- Classroom Summary Table -->
+    <section class="dashboard-card">
+      <h3>Classroom Summary</h3>
+      <table class="ieq-threshold-table">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>IEQ Score</th>
+            <th>Productivity Score</th>
+            <th>Top Issues</th>
+            <th>Timetabling Alerts</th>
+            <th>Full IEQ Statistics</th>
+            
+          </tr>
+        </thead>
+        <tbody id="classroom-table-body"></tbody>
+        
+      </table>
+    </section>
+    <a href="demo.html" class="back-btn">← Back to Demo Page</a>
+
+  </main>
+
+  <script src="home.js"></script>
+</body>
+</html>
